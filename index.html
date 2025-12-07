@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MD-Grading System</title>
+  <link rel="icon" href="MD Logo.png" type="image/x-icon" />
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Loading Spinner -->
+  <div id="loading-spinner" class="loading-spinner d-none">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+  </div>
+
+  <div class="main-container">
+    <!-- Header Branding -->
+    <div class="branding animate-fade-in">
+      <img src="MD Logo.png" alt="Logo" class="login-logo" />
+      <h5 class="system-titlea"><i class="bi bi-hospital"></i> Faculty of Medicine</h5>
+      <h1 class="system-title">ລະບົບແຈ້ງຜົນຄະແນນ - MD-Grading</h1>
+    </div>
+
+    <!-- Main Content Box -->
+    <div class="login-box text-center">
+      <!-- Dark Mode Toggle -->
+      <button id="darkModeToggle" onclick="toggleDarkMode()" class="dark-mode-btn">
+        <i class="bi bi-moon-stars-fill"></i>
+        <span class="btn-text">ໂໝດມືດ</span>
+      </button>
+
+      <!-- Login Form -->
+      <div id="login-form" class="animate-fade-in">
+        <div class="welcome-message">
+          <i class="bi bi-person-circle welcome-icon"></i>
+          <h4>ເຂົ້າສູ່ລະບົບ</h4>
+          <p class="text-muted">ກະລຸນາໃສ່ລະຫັດນັກສຶກສາຂອງທ່ານ</p>
+        </div>
+        
+        <div class="mb-4 text-start">
+          <label for="studentId" class="form-label">
+            <i class="bi bi-person-badge"></i> ລະຫັດນັກສຶກສາ
+          </label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-hash"></i></span>
+            <input type="text" class="form-control" id="studentId" placeholder="210001" />
+          </div>
+        </div>
+        
+        <button class="btn btn-primary btn-lg w-100 mb-3" onclick="login()">
+          <i class="bi bi-box-arrow-in-right"></i> ເຂົ້າລະບົບ
+        </button>
+        
+        <div class="demo-hint">
+          <small class="text-muted">
+            <i class="bi bi-info-circle"></i> ລອງໃຊ້: <strong>210001</strong>
+          </small>
+        </div>
+      </div>
+
+      <!-- Grade Display Section -->
+      <div id="grade-section" class="d-none text-start">
+        <!-- Welcome Header -->
+        <div class="welcome-header">
+          <div class="d-flex align-items-center mb-3">
+            <div class="user-avatar">
+              <i class="bi bi-person-circle"></i>
+            </div>
+            <div class="ms-3">
+              <h5 class="mb-0">ຍິນດີຕ້ອນຮັບ</h5>
+              <h4 id="student-name" class="fw-bold mb-0"></h4>
+            </div>
+          </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div id="stats-cards" class="row g-3 mb-4">
+          <div class="col-6 col-md-3">
+            <div class="stat-card stat-card-primary">
+              <div class="stat-icon"><i class="bi bi-award"></i></div>
+              <div class="stat-value" id="stat-gpa">0.00</div>
+              <div class="stat-label">GPA</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="stat-card stat-card-success">
+              <div class="stat-icon"><i class="bi bi-book"></i></div>
+              <div class="stat-value" id="stat-courses">0</div>
+              <div class="stat-label">ວິຊາທັງໝົດ</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="stat-card stat-card-info">
+              <div class="stat-icon"><i class="bi bi-clipboard-check"></i></div>
+              <div class="stat-value" id="stat-credits">0</div>
+              <div class="stat-label">ໜ່ວຍກິດ</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="stat-card stat-card-warning">
+              <div class="stat-icon"><i class="bi bi-mortarboard"></i></div>
+              <div class="stat-value" id="stat-year">ປີ 1</div>
+              <div class="stat-label">ປີຮຽນ</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Year Selector -->
+        <div class="mb-4">
+          <label for="year-select" class="form-label">
+            <i class="bi bi-calendar3"></i> ເລືອກປີຮຽນ
+          </label>
+          <select class="form-select" id="year-select" onchange="filterGrades()">
+            <option value="1">ປີ 1</option>
+            <option value="2">ປີ 2</option>
+            <option value="3">ປີ 3</option>
+            <option value="4">ປີ 4</option>
+            <option value="5">ປີ 5</option>
+            <option value="6">ປີ 6</option>
+          </select>
+        </div>
+
+        <!-- Grades Table -->
+        <div class="table-container">
+          <div class="table-responsive">
+            <table class="table table-custom">
+              <thead>
+                <tr>
+                  <th><i class="bi bi-journals"></i> ວິຊາ</th>
+                  <th class="text-center"><i class="bi bi-star"></i> ໜ່ວຍກິດ</th>
+                  <th class="text-center"><i class="bi bi-trophy"></i> ເກຣດ</th>
+                </tr>
+              </thead>
+              <tbody id="grade-table"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons mt-4">
+          <button class="btn btn-primary w-100 mb-2" onclick="window.print()">
+            <i class="bi bi-printer"></i> ພິມຜົນການຮຽນ
+          </button>
+          <button class="btn btn-outline-danger w-100" onclick="logout()">
+            <i class="bi bi-box-arrow-right"></i> ອອກຈາກລະບົບ
+          </button>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <footer class="footer-text">
+        <p class="mb-0">
+          <i class="bi bi-code-slash"></i> © 2025 ພັດທະນາໂດຍ ນັກສຶກສາ ປີ 2 ຮຸ່ນທີ 54<br/>
+          <small>ຄະນະແພດສາດ ມະຫາວິທະຍາໄລ ວິທະຍາສາດສຸຂະພາບ</small>
+        </p>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Admin Floating Button (Hidden by default) -->
+  <button id="adminFloatingBtn" class="admin-floating-btn d-none" onclick="openAdminPanel()">
+    <i class="bi bi-gear-fill"></i>
+  </button>
+
+  <!-- Admin Panel Modal -->
+  <div id="adminModal" class="admin-modal d-none">
+    <div class="admin-modal-content">
+      <div class="admin-modal-header">
+        <h3><i class="bi bi-shield-lock-fill"></i> Admin Panel</h3>
+        <button class="admin-close-btn" onclick="closeAdminPanel()">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <div class="admin-modal-body">
+        <!-- Tabs -->
+        <div class="admin-tabs">
+          <button class="admin-tab active" onclick="switchAdminTab('students')">
+            <i class="bi bi-people-fill"></i> ນັກສຶກສາ
+          </button>
+          <button class="admin-tab" onclick="switchAdminTab('subjects')">
+            <i class="bi bi-book-fill"></i> ຈັດການວິຊາ
+          </button>
+          <button class="admin-tab" onclick="switchAdminTab('data')">
+            <i class="bi bi-database-fill"></i> Import/Export
+          </button>
+        </div>
+
+        <!-- Students Tab -->
+        <div id="tab-students" class="admin-tab-content">
+          <div class="admin-section">
+            <h4>ເພີ່ມນັກສຶກສາໃໝ່</h4>
+            <div class="admin-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>ລະຫັດນັກສຶກສາ</label>
+                  <input type="text" id="newStudentId" class="form-control" placeholder="210001" />
+                </div>
+                <div class="form-group">
+                  <label>ຊື່ ແລະ ນາມສະກຸນ</label>
+                  <input type="text" id="newStudentName" class="form-control" placeholder="ທ້າວ ໂດມ້ອນ ສີວິໄລ" />
+                </div>
+              </div>
+              <button class="btn btn-primary" onclick="addNewStudent()">
+                <i class="bi bi-plus-circle"></i> ເພີ່ມນັກສຶກສາ
+              </button>
+            </div>
+          </div>
+
+          <div class="admin-section">
+            <h4>ລາຍຊື່ນັກສຶກສາ</h4>
+            <div id="studentList" class="student-list"></div>
+          </div>
+        </div>
+
+        <!-- Subjects Tab -->
+        <div id="tab-subjects" class="admin-tab-content d-none">
+          <div class="admin-section">
+            <h4>ເພີ່ມວິຊາໃໝ່</h4>
+            <div class="admin-form">
+              <div class="form-group">
+                <label>ເລືອກນັກສຶກສາ</label>
+                <select id="selectStudent" class="form-select">
+                  <option value="">-- ເລືອກນັກສຶກສາ --</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>ຊື່ວິຊາ</label>
+                  <input type="text" id="newSubjectName" class="form-control" placeholder="ເຄມີທາງການແພດ" />
+                </div>
+                <div class="form-group">
+                  <label>ໜ່ວຍກິດ</label>
+                  <input type="number" id="newSubjectCredit" class="form-control" placeholder="3" min="1" max="6" />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>ເກຣດ</label>
+                  <select id="newSubjectGrade" class="form-select">
+                    <option value="A">A</option>
+                    <option value="B+">B+</option>
+                    <option value="B">B</option>
+                    <option value="C+">C+</option>
+                    <option value="C">C</option>
+                    <option value="D+">D+</option>
+                    <option value="D">D</option>
+                    <option value="F">F</option>
+                    <option value="-">-</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>ປີຮຽນ</label>
+                  <select id="newSubjectYear" class="form-select">
+                    <option value="1">ປີ 1</option>
+                    <option value="2">ປີ 2</option>
+                    <option value="3">ປີ 3</option>
+                    <option value="4">ປີ 4</option>
+                    <option value="5">ປີ 5</option>
+                    <option value="6">ປີ 6</option>
+                  </select>
+                </div>
+              </div>
+              <button class="btn btn-primary" onclick="addNewSubject()">
+                <i class="bi bi-plus-circle"></i> ເພີ່ມວິຊາ
+              </button>
+            </div>
+          </div>
+
+          <div class="admin-section">
+            <h4>ລາຍວິຊາທັງໝົດ</h4>
+            <div class="form-group">
+              <label>ກອງວິຊາຕາມນັກສຶກສາ</label>
+              <select id="filterStudent" class="form-select" onchange="loadSubjectsList()">
+                <option value="">-- ເລືອກນັກສຶກສາ --</option>
+              </select>
+            </div>
+            <div id="subjectsList" class="subjects-list"></div>
+          </div>
+        </div>
+
+        <!-- Data Tab -->
+        <div id="tab-data" class="admin-tab-content d-none">
+          <div class="admin-section">
+            <h4>Export ຂໍ້ມູນ</h4>
+            <p class="text-muted">ດາວໂຫລດຂໍ້ມູນທັງໝົດເປັນໄຟລ໌ JSON</p>
+            <button class="btn btn-primary" onclick="exportData()">
+              <i class="bi bi-download"></i> Export JSON
+            </button>
+          </div>
+
+          <div class="admin-section">
+            <h4>Import ຂໍ້ມູນ</h4>
+            <p class="text-muted">ນຳເຂົ້າຂໍ້ມູນຈາກໄຟລ໌ JSON</p>
+            <input type="file" id="importFile" accept=".json" class="form-control mb-3" />
+            <button class="btn btn-primary" onclick="importData()">
+              <i class="bi bi-upload"></i> Import JSON
+            </button>
+          </div>
+
+          <div class="admin-section">
+            <h4>ລ້າງຂໍ້ມູນ</h4>
+            <p class="text-muted text-danger">⚠️ ລ້າງຂໍ້ມູນທັງໝົດ (ບໍ່ສາມາດກູ້ຄືນໄດ້)</p>
+            <button class="btn btn-outline-danger" onclick="clearAllData()">
+              <i class="bi bi-trash-fill"></i> ລ້າງຂໍ້ມູນທັງໝົດ
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom JavaScript -->
+  <script src="script.js"></script>
+</body>
+</html>
